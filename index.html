@@ -146,12 +146,13 @@ function render(){
     h+=`<div class="sec"><h2 class="serif">${judul}</h2><span class="pill">${g.length} klien</span></div>`;
     g.forEach(k=>{const i=DATA.indexOf(k);const pct=Math.min(100,Math.round(k.dipilih/k.kuota*100));
       h+=`<div class="card" data-i="${i}"><div class="ava">${esc(inisial(k.nama))}</div><div class="ci"><div class="cn">${esc(k.nama)}</div>
-      <div class="cm"><b>${esc(k.paket||'Paket ?')}</b> · ${tgl(k.tgl)}${k.kampus?' · '+esc(k.kampus):''}</div>${fgTag(k)}
+      <div class="cm"><b>${esc(k.paket||'Paket ?')}</b> · ${tgl(k.tgl)}${k.kampus?' · '+esc(k.kampus):''}</div>${jadwal(k)}${fgTag(k)}
       ${k.folder?`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${k.dipilih} / ${k.kuota} foto dipilih</div>`:''}</div></div>`});
   });
   $('#list').innerHTML=h||'<div class="empty">Belum ada klien</div>';
   document.querySelectorAll('.card').forEach(c=>c.onclick=()=>detail(DATA[c.dataset.i]));
 }
+function jadwal(k){return k.jam||k.lokasi?`<div class="cm">${k.jam?'🕒 '+esc(k.jam):''}${k.jam&&k.lokasi?' · ':''}${k.lokasi?'📍 '+esc(k.lokasi):''}</div>`:''}
 function fgTag(k){return k.fg?`<div class="fg">FG: ${esc(k.fg)}</div>`:'<div class="fg no">⚠ FG belum ada</div>'}
 function wa(k){let n=String(k.wa).replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);
   const msg=`Halo ${k.nama}, foto wisuda kamu dari Artikata Graduation sudah siap. Silakan pilih maksimal ${k.kuota} foto untuk diedit di link ini:\n${k.link}\n\nPilihan tersimpan otomatis. Kalau sudah, tekan Kirim Seleksi Final ya.`;
@@ -159,7 +160,7 @@ function wa(k){let n=String(k.wa).replace(/\D/g,'');if(n.startsWith('0'))n='62'+
 function detail(k){
   const chip=k.status==='Selesai'?'<span class="chip">Selesai</span>':k.status==='Sedang memilih'?'<span class="chip w">Sedang memilih</span>':k.status==='Belum mulai'?'<span class="chip w">Belum mulai</span>':'<span class="chip r">Folder belum ada</span>';
   const kode=k.daftar?k.daftar:'';
-  let h=`<div class="grab"></div><h3 class="serif">${esc(k.nama)}</h3><div>${chip}<span class="cm"><b>${esc(k.paket||'Paket ?')}</b> · ${tgl(k.tgl)}</span></div>${fgTag(k)}
+  let h=`<div class="grab"></div><h3 class="serif">${esc(k.nama)}</h3><div>${chip}<span class="cm"><b>${esc(k.paket||'Paket ?')}</b> · ${tgl(k.tgl)}</span></div>${jadwal(k)}${fgTag(k)}
   ${k.kirim?`<div class="cm" style="margin-top:8px">Dikirim ${new Date(k.kirim).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</div>`:''}`;
   if(!k.folder){h+=`<div class="box">Folder foto untuk klien ini belum ditemukan di Drive. Pastikan ada folder bernama klien di dalam folder bulan (contoh: <b>2026 NOVEMBER › STIK SUCI › NON EDIT</b>), lalu muat ulang.</div>`}
   else{h+=`<div class="btns"><a class="btn pri" href="${wa(k)}" target="_blank">WhatsApp</a><button class="btn" id="cl">Salin link</button><a class="btn" href="${esc(k.link)}" target="_blank">Buka galeri</a></div>
