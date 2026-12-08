@@ -182,13 +182,13 @@ function detail(k){
   if(!k.folder){h+=`<div class="box">Folder foto untuk klien ini belum ditemukan di Drive. Pastikan ada folder bernama klien di dalam folder bulan (contoh: <b>2026 NOVEMBER › STIK SUCI › NON EDIT</b>), lalu muat ulang.</div>`}
   else{h+=`<div class="btns"><a class="btn" href="${wa(k)}" target="_blank">Kirim link</a><button class="btn" id="cl">Salin link</button><a class="btn" href="${esc(k.link)}" target="_blank">Buka galeri</a></div>
   <div class="box"><h4 class="serif">Progres seleksi</h4><div style="display:flex;justify-content:space-between"><span>Foto dipilih</span><b>${k.dipilih} / ${k.kuota}</b></div><div class="bar"><i style="width:${Math.min(100,Math.round(k.dipilih/k.kuota*100))}%"></i></div></div>
-  <div class="box"><h4 class="serif">Hasil seleksi</h4><div class="btns" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn" id="bf">Buka folder</button><button class="btn" id="cp">Salin daftar file</button></div>
+  <div class="box"><h4 class="serif">Hasil seleksi</h4><div class="btns" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn" id="bf">Buka folder</button><button class="btn" id="cp">Salin daftar file</button></div>${k.daftar?'<button class="btn" id="rw" disabled style="width:100%;margin-top:10px">Mencari file RAW…</button><div class="cm" id="rwn" style="margin-top:6px"></div>':''}
   <div class="code">${kode?esc(k.nama.toUpperCase())+' ('+k.dipilih+'):<br>'+esc(kode):'Klien belum memilih foto.'}</div></div>
   ${k.status==='Selesai'?'<button class="btn" id="bk" style="width:100%;margin-top:12px">Buka kembali seleksi untuk klien</button>':''}`}
   $('#sh').innerHTML=h;$('#sh').classList.add('on');$('#bg').classList.add('on');
   const cl=$('#cl');if(cl)cl.onclick=()=>salin(k.link);
   const cp=$('#cp');if(cp)cp.onclick=()=>k.daftar?salin(k.daftar):toast('Klien belum memilih foto');
-  const bf=$('#bf');if(bf)bf.onclick=()=>window.open('https://drive.google.com/drive/folders/'+k.folder,'_blank');
+  if($('#rw'))raw(k);const bf=$('#bf');if(bf)bf.onclick=()=>window.open('https://drive.google.com/drive/folders/'+k.folder,'_blank');
   const bk=$('#bk');if(bk)bk.onclick=async()=>{await call('apiBukaLagi',BOOT.key,k.nama);toast('Seleksi dibuka kembali');tutup();muat()};
 }
 function tutup(){$('#sh').classList.remove('on');$('#bg').classList.remove('on')}
@@ -241,6 +241,12 @@ function voucher(){let f=FOL;try{f=f||localStorage.getItem('fol_'+BOOT.token)===
   ${f?`<div class="vk"><span>${kodeV(K.nama,BOOT.token)}</span><button id="vs">Salin</button></div><a class="vb" href="${klaimV()}" target="_blank" rel="noopener">Klaim via WhatsApp</a>`
   :`<div class="vl">🔒 Follow Instagram <b>@tepi_kata</b> dulu untuk membuka kode vouchermu.</div><a class="vb" id="vf" href="${IG_TPK}" target="_blank" rel="noopener">Follow @tepi_kata</a>`}
   <div class="vn">Berlaku tanpa batas waktu untuk 1x pemesanan paket wedding Tepikata. Boleh juga dihadiahkan ke kakak atau sahabatmu. Follow Instagram akan dicek admin saat klaim.</div></div>`}
+async function rawApi(p,k){const r=await fetch('http://127.0.0.1:8765/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama:k.nama,files:k.daftar})});return r.json()}
+async function raw(k){const b=$('#rw'),n=$('#rwn');let d;try{d=await rawApi('cek',k)}catch(e){b.textContent='💻 Salin RAW hanya bisa dari Mac';n.textContent='Buka aplikasi ini di Mac yang tersambung ke SSD Lexar.';return}
+  if(!d.ok||!d.ditemukan){b.textContent='⚠️ File RAW tidak ditemukan';n.textContent='Cek SSD Lexar sudah tersambung, atau RAW klien ini belum disalin ke Mac.';return}
+  b.disabled=false;b.classList.add('pri');b.textContent='📂 Salin RAW ke MAU DIEDIT ('+d.ditemukan+'/'+d.total+')';
+  n.innerHTML=(d.hilang.length?'⚠️ Tidak ditemukan: '+esc(d.hilang.join(', '))+'<br>':'')+(d.sudah?'Folder <b>'+esc(d.folder)+'</b> sudah ada, file yang sama tidak disalin ulang.':'Akan dibuat folder <b>'+esc(d.folder)+'</b>.');
+  b.onclick=async()=>{b.disabled=true;b.textContent='Menyalin… (jangan tutup)';try{const r=await rawApi('salin',k);if(!r.ok)throw new Error(r.error);b.textContent='✅ '+r.disalin+' file RAW tersalin';toast('Folder dibuka di Finder')}catch(e){b.disabled=false;b.textContent='Gagal, coba lagi';toast(e.message)}}}
 let GT='edit';
 function galeriEdit(){
   const dl=id=>'https://drive.google.com/uc?export=download&id='+id;
