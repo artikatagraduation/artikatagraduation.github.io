@@ -204,7 +204,7 @@ async function klien(){
   <div class="info">Pilih foto yang ingin <b>diedit</b>, maksimal <b>${K.kuota} foto</b>. Ketuk foto untuk memilih, ketuk ⤢ untuk melihat lebih besar. Pilihan tersimpan otomatis. Kalau sudah, tekan <b>Kirim Seleksi Final</b>.</div>
   <div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>
   <div class="bottom"><div><div><span class="big" id="n">0</span> / ${K.kuota}</div><div class="small" id="sv">dipilih</div></div><button class="send" id="kirim">Kirim Seleksi Final</button></div>
-  <div class="lb" id="lb"><div class="lbbar"><button id="lx">✕</button><span id="lt"></span><span></span></div><img id="li" alt=""><div class="lbbar"><button id="lp">‹</button><button id="ls">Pilih foto ini</button><button id="ln">›</button></div></div>`;
+  <div class="lb" id="lb"><div class="lbbar"><button id="lx">✕</button><span id="lt"></span><a id="ld" target="_blank" rel="noopener">${IC} Unduh</a></div><img id="li" alt=""><div class="lbbar"><button id="lp">‹</button><button id="ls">Pilih foto ini</button><button id="ln">›</button></div></div>`;
   $('#kirim').onclick=kirim;$('#lx').onclick=()=>{$('#lb').classList.remove('on');if(F!=='semua')gambar()};
   $('#lp').onclick=()=>lihat(idx-1);$('#ln').onclick=()=>lihat(idx+1);$('#ls').onclick=()=>{toggle(K.foto[idx][1]);lihat(idx)};
   gambar();
@@ -225,8 +225,8 @@ function toggle(nama){const p=PIL.indexOf(nama);
   $('#sv').textContent='menyimpan…';clearTimeout(tSimpan);tSimpan=setTimeout(simpan,1200)}
 async function simpan(){try{await call('apiSimpan',BOOT.token,urut(),false);$('#sv').textContent='tersimpan'}catch(e){$('#sv').textContent='gagal simpan';toast(e.message)}}
 function urut(){return PIL.slice().sort((a,b)=>a.localeCompare(b))}
-function lihat(i){if(i<0||i>=K.foto.length)return;idx=i;const f=K.foto[i];$('#li').src=thumb(f[0],1600);$('#li').onerror=function(){this.onerror=null;this.src=fallback(f[0],1600)};
-  $('#lt').textContent=f[1];const s=PIL.includes(f[1]);$('#ls').textContent=s?'✓ Dipilih':'Pilih foto ini';$('#ls').classList.toggle('on',s);$('#lb').classList.add('on');
+function lihat(i){if(i<0||i>=K.foto.length)return;idx=i;const f=K.foto[i];$('#li').src=thumb(f[0],3000);$('#li').onerror=function(){this.onerror=null;this.src=fallback(f[0],3000)};
+  $('#lt').textContent=f[1];$('#ld').href='https://drive.google.com/uc?export=download&id='+f[0];const s=PIL.includes(f[1]);$('#ls').textContent=s?'✓ Dipilih':'Pilih foto ini';$('#ls').classList.toggle('on',s);$('#lb').classList.add('on');
   if(F==='semua'){const el=document.querySelector(`.ph[data-i="${i}"]`);if(el)segar(el,f[1])}}
 async function kirim(){
   if(!confirm('Kirim '+PIL.length+' foto sebagai pilihan final? Setelah dikirim, pilihan tidak bisa diubah lagi.'))return;
@@ -252,7 +252,7 @@ function galeriEdit(){
   ${ed?`<a class="unduh" href="https://drive.google.com/drive/folders/${esc(K.folderEdit)}" target="_blank" rel="noopener"><i>${IC}</i>Unduh semua foto</a><div class="note">Terbuka di Google Drive. Tekan Download di kanan atas untuk mengunduh semua foto sekaligus dalam satu file ZIP.</div>${voucher()}`:'<div style="height:14px"></div>'}
   <div class="grid" style="padding-bottom:30px">${list.map((f,i)=>`<div class="ph" data-e="${i}"><img loading="lazy" src="${thumb(f[0],600)}" onerror="this.onerror=null;this.src='${fallback(f[0],600)}'" alt="">${ed?'':`<span class="fn">${esc(f[1])}</span>`}<a class="dl" href="${dl(f[0])}" target="_blank" rel="noopener" aria-label="Unduh foto">${IC}</a></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Belum ada foto</div>'}</div>
   <div class="lb" id="lb"><div class="lbbar"><button id="lx">\u2715</button><span id="lt"></span><a id="ld" target="_blank" rel="noopener">${IC} Unduh</a></div><img id="li" alt=""><div class="lbbar"><button id="lp">\u2039</button><span></span><button id="ln">\u203a</button></div></div>`;
-  let j=0;const show=i=>{if(i<0||i>=n)return;j=i;const f=list[i];const im=$('#li');im.onerror=function(){this.onerror=null;this.src=fallback(f[0],1600)};im.src=thumb(f[0],1600);$('#lt').textContent=(ed?'':f[1]+' \u00b7 ')+(i+1)+' / '+n;$('#ld').href=dl(f[0]);$('#lb').classList.add('on')};
+  let j=0;const show=i=>{if(i<0||i>=n)return;j=i;const f=list[i];const im=$('#li');im.onerror=function(){this.onerror=null;this.src=fallback(f[0],3000)};im.src=thumb(f[0],3000);$('#lt').textContent=(ed?'':f[1]+' \u00b7 ')+(i+1)+' / '+n;$('#ld').href=dl(f[0]);$('#lb').classList.add('on')};
   document.querySelectorAll('.ph').forEach(el=>el.onclick=e=>{if(e.target.closest('.dl'))return;show(+el.dataset.e)});
   document.querySelectorAll('.sg').forEach(b=>b.onclick=()=>{GT=b.dataset.v;galeriEdit()});
   $('#lx').onclick=()=>$('#lb').classList.remove('on');$('#lp').onclick=()=>show(j-1);$('#ln').onclick=()=>show(j+1);
