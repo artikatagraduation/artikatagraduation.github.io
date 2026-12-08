@@ -19,7 +19,7 @@ header{background:var(--brand);color:#f5f0e8;padding:20px 18px 18px;position:sti
 .brand{display:flex;justify-content:space-between;align-items:center}
 .logo{letter-spacing:.32em;font-size:13px;font-weight:600}
 .sub{opacity:.75;font-size:13px;margin-top:4px}
-.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:none;color:inherit;font-size:18px}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}.icon-btn:active{background:rgba(255,255,255,.15)}.icon-btn.putar{animation:s .8s linear infinite;pointer-events:none}
 main{padding:16px 16px 120px;max-width:720px;margin:0 auto}
 .search{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:15px;font-family:inherit}
 .sec{display:flex;align-items:baseline;gap:10px;margin:26px 2px 10px}
@@ -120,7 +120,7 @@ function salin(text){
 function lama(text,done){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('Gagal menyalin')}a.remove()}
 async function call(fn,...a){
   let r;
-  if(fn==='apiAdmin')r=await fetch(API+'?api=admin&key='+encodeURIComponent(a[0]));
+  if(fn==='apiAdmin')r=await fetch(API+'?api=admin&key='+encodeURIComponent(a[0])+'&t='+Date.now(),{cache:'no-store'});
   else if(fn==='apiKlien')r=await fetch(API+'?api=klien&g='+encodeURIComponent(a[0]));
   else{const body=fn==='apiSimpan'?{api:'simpan',g:a[0],pilihan:a[1],final:a[2]}:{api:'buka',key:a[0],nama:a[1]};
     r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}
@@ -134,7 +134,7 @@ async function admin(){
   <main><input class="search" id="q" placeholder="Cari nama klien" autocomplete="off"><div id="list"><div class="center"><div><div class="spin"></div>Memuat klien…</div></div></div></main>
   <div class="sheet-bg" id="bg"></div><div class="sheet" id="sh"></div>`;
   $('#q').oninput=e=>{Q=e.target.value.toLowerCase();render()};
-  $('#rf').onclick=muat;$('#bg').onclick=tutup;
+  $('#rf').onclick=async()=>{const b=$('#rf');b.classList.add('putar');await muat();b.classList.remove('putar');toast('Data terbaru dimuat')};$('#bg').onclick=tutup;
   muat();
 }
 async function muat(){try{DATA=await call('apiAdmin',BOOT.key);DATA.forEach(k=>{if(k.token)k.link=location.origin+location.pathname+'?g='+k.token});render()}catch(e){gagal(e)}}
