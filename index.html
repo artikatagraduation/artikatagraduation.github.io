@@ -91,6 +91,16 @@ main{padding:16px 16px 120px;max-width:720px;margin:0 auto}
 .sg{border:0;background:none;border-radius:16px;padding:12px 10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .sg b{display:block;font-size:14px;font-weight:600}.sg span{font-size:12px;color:var(--muted)}
 .sg.on{background:var(--brand);color:#fff}.sg.on span{color:#cfdcd4}
+.vc{margin:6px 16px 18px;padding:20px 18px;border-radius:22px;background:linear-gradient(160deg,#1f3a2e,#34584a);color:#f5f0e8;box-shadow:0 6px 18px rgba(31,58,46,.18)}
+.vc .vt{font-size:11px;letter-spacing:.18em;opacity:.8;font-weight:600}
+.vc h3{font-size:32px;margin:6px 0 6px;font-weight:600;line-height:1.05}
+.vc p{margin:0 0 14px;font-size:14px;line-height:1.5;opacity:.9}
+.vl{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:12px}
+.vk{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px dashed #d9bd8c;border-radius:14px;padding:10px 10px 10px 16px;margin-bottom:12px}
+.vk span{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:600;letter-spacing:.06em;color:#f3dcae;word-break:break-all}
+.vk button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#f5f0e8;color:var(--brand);font:inherit;font-weight:600}
+.vb{display:block;text-align:center;padding:14px;border-radius:999px;background:#d9bd8c;color:#1f3a2e;text-decoration:none;font-weight:600}
+.vn{font-size:12px;opacity:.7;line-height:1.5;margin-top:12px}
 .info2{background:var(--card);border-radius:20px;padding:16px;margin:14px 16px 0;border-left:4px solid var(--gold);line-height:1.5}
 .ic{width:1em;height:1em;vertical-align:-2px}.dl .ic{width:20px;height:20px}.unduh i .ic{width:18px;height:18px}
 .lbbar a{display:inline-flex;align-items:center;gap:6px}
@@ -103,6 +113,7 @@ main{padding:16px 16px 120px;max-width:720px;margin:0 auto}
 <div id="app"><div class="center"><div><div class="spin"></div>Memuat…</div></div></div>
 <div class="toast" id="toast"></div>
 <script>
+const IG_TPK='https://instagram.com/tepi_kata',WA_ADMIN='62882020038200';let FOL=false;
 const API = 'https://script.google.com/macros/s/AKfycby_ccfb02M9M0LFSR-DkYAXrgACasGhtpCm12xRzj3prJm2V1uYNOjA5Bz39_yaHRxzlQ/exec';
 const QS = new URLSearchParams(location.search);
 const BOOT = { token: (QS.get('g') || '').replace(/[^A-Za-z0-9]/g, ''), key: (QS.get('admin') || '').replace(/[^A-Za-z0-9]/g, '') };
@@ -165,7 +176,7 @@ function wa(k){const n=noWa(k);
 function detail(k){
   const chip=k.status==='Selesai'?'<span class="chip">Selesai</span>':k.status==='Sedang memilih'?'<span class="chip w">Sedang memilih</span>':k.status==='Belum mulai'?'<span class="chip w">Belum mulai</span>':'<span class="chip r">Folder belum ada</span>';
   const kode=k.daftar?k.daftar:'';
-  let h=`<div class="grab"></div><h3 class="serif">${esc(k.nama)}</h3><div>${chip}<span class="cm"><b>${esc(k.paket||'Paket ?')}</b> · ${tgl(k.tgl)}</span></div>${jadwal(k)}${fgTag(k)}${nomor(k)}
+  let h=`<div class="grab"></div><h3 class="serif">${esc(k.nama)}</h3><div>${chip}<span class="cm"><b>${esc(k.paket||'Paket ?')}</b> · ${tgl(k.tgl)}</span></div>${jadwal(k)}${fgTag(k)}${nomor(k)}${k.token?`<div class="cm">🎁 Voucher wedding: <b>${kodeV(k.nama,k.token)}</b></div>`:''}
   ${noWa(k).length>=9?`<div class="btns" style="grid-template-columns:1fr"><a class="btn pri" href="${waChat(k)}" target="_blank">💬 Chat ${esc(k.nama.trim())}</a></div>`:''}
   ${k.kirim?`<div class="cm" style="margin-top:8px">Dikirim ${new Date(k.kirim).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</div>`:''}`;
   if(!k.folder){h+=`<div class="box">Folder foto untuk klien ini belum ditemukan di Drive. Pastikan ada folder bernama klien di dalam folder bulan (contoh: <b>2026 NOVEMBER › STIK SUCI › NON EDIT</b>), lalu muat ulang.</div>`}
@@ -223,6 +234,13 @@ async function kirim(){
   try{await call('apiSimpan',BOOT.token,urut(),true);K.status='Selesai';selesai()}catch(e){toast(e.message);$('#kirim').disabled=false;$('#kirim').textContent='Kirim Seleksi Final'}
 }
 const IC='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg>';
+function kodeV(nama,token){const n=(String(nama).trim().split(/\s+/)[0]||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,8);return 'TPK-'+(n||'KLIEN')+'-'+String(token).slice(0,4).toUpperCase()}
+function klaimV(){return 'https://wa.me/'+WA_ADMIN+'?text='+encodeURIComponent(`Halo kak, saya ${K.nama.trim()} (klien wisuda Artikata). Saya ingin klaim Voucher Wedding Tepikata 5% dengan kode ${kodeV(K.nama,BOOT.token)}. Saya sudah follow Instagram @tepi_kata.`)}
+function voucher(){let f=FOL;try{f=f||localStorage.getItem('fol_'+BOOT.token)==='1'}catch(e){}
+  return `<div class="vc"><div class="vt">🎁 HADIAH DARI TEPIKATA WEDDING</div><h3 class="serif">Voucher Wedding 5%</h3><p>Terima kasih sudah mempercayakan momen wisudamu kepada Artikata. Saat hari bahagiamu tiba, nikmati potongan 5% untuk paket wedding Tepikata.</p>
+  ${f?`<div class="vk"><span>${kodeV(K.nama,BOOT.token)}</span><button id="vs">Salin</button></div><a class="vb" href="${klaimV()}" target="_blank" rel="noopener">Klaim via WhatsApp</a>`
+  :`<div class="vl">🔒 Follow Instagram <b>@tepi_kata</b> dulu untuk membuka kode vouchermu.</div><a class="vb" id="vf" href="${IG_TPK}" target="_blank" rel="noopener">Follow @tepi_kata</a>`}
+  <div class="vn">Berlaku tanpa batas waktu untuk 1x pemesanan paket wedding Tepikata. Boleh juga dihadiahkan ke kakak atau sahabatmu. Follow Instagram akan dicek admin saat klaim.</div></div>`}
 let GT='edit';
 function galeriEdit(){
   const dl=id=>'https://drive.google.com/uc?export=download&id='+id;
@@ -231,13 +249,15 @@ function galeriEdit(){
   $('#app').innerHTML=`<div class="hero"><div class="logo">ARTIKATA GRADUATION</div><h1 class="serif">Foto wisudamu sudah jadi</h1><p>${esc(K.nama)} \u00b7 ${K.edit.length} foto hasil edit, disiapkan dengan sepenuh hati oleh Artikata.</p></div>
   <div class="seg">${T.map(([v,l,a])=>`<button class="sg ${GT===v?'on':''}" data-v="${v}"><b>${l}</b><span>${a.length} foto</span></button>`).join('')}</div>
   <div class="info2">${ed?'<b>Hasil Edit</b>: ketuk foto untuk memperbesar, tekan '+IC+' di pojok foto untuk menyimpan satu foto, atau <b>Unduh semua foto</b> untuk menyimpan semuanya sekaligus.':GT==='semua'?'<b>Semua Foto</b>: seluruh foto asli (belum diedit) dari sesi wisudamu. Ketuk untuk memperbesar, tekan '+IC+' untuk menyimpan.':'<b>Pilihanmu</b>: foto asli yang kamu pilih untuk diedit.'}</div>
-  ${ed?`<a class="unduh" href="https://drive.google.com/drive/folders/${esc(K.folderEdit)}" target="_blank" rel="noopener"><i>${IC}</i>Unduh semua foto</a><div class="note">Terbuka di Google Drive. Tekan Download di kanan atas untuk mengunduh semua foto sekaligus dalam satu file ZIP.</div>`:'<div style="height:14px"></div>'}
+  ${ed?`<a class="unduh" href="https://drive.google.com/drive/folders/${esc(K.folderEdit)}" target="_blank" rel="noopener"><i>${IC}</i>Unduh semua foto</a><div class="note">Terbuka di Google Drive. Tekan Download di kanan atas untuk mengunduh semua foto sekaligus dalam satu file ZIP.</div>${voucher()}`:'<div style="height:14px"></div>'}
   <div class="grid" style="padding-bottom:30px">${list.map((f,i)=>`<div class="ph" data-e="${i}"><img loading="lazy" src="${thumb(f[0],600)}" onerror="this.onerror=null;this.src='${fallback(f[0],600)}'" alt="">${ed?'':`<span class="fn">${esc(f[1])}</span>`}<a class="dl" href="${dl(f[0])}" target="_blank" rel="noopener" aria-label="Unduh foto">${IC}</a></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Belum ada foto</div>'}</div>
   <div class="lb" id="lb"><div class="lbbar"><button id="lx">\u2715</button><span id="lt"></span><a id="ld" target="_blank" rel="noopener">${IC} Unduh</a></div><img id="li" alt=""><div class="lbbar"><button id="lp">\u2039</button><span></span><button id="ln">\u203a</button></div></div>`;
   let j=0;const show=i=>{if(i<0||i>=n)return;j=i;const f=list[i];const im=$('#li');im.onerror=function(){this.onerror=null;this.src=fallback(f[0],1600)};im.src=thumb(f[0],1600);$('#lt').textContent=(ed?'':f[1]+' \u00b7 ')+(i+1)+' / '+n;$('#ld').href=dl(f[0]);$('#lb').classList.add('on')};
   document.querySelectorAll('.ph').forEach(el=>el.onclick=e=>{if(e.target.closest('.dl'))return;show(+el.dataset.e)});
   document.querySelectorAll('.sg').forEach(b=>b.onclick=()=>{GT=b.dataset.v;galeriEdit()});
   $('#lx').onclick=()=>$('#lb').classList.remove('on');$('#lp').onclick=()=>show(j-1);$('#ln').onclick=()=>show(j+1);
+  const vf=$('#vf');if(vf)vf.onclick=()=>{FOL=true;try{localStorage.setItem('fol_'+BOOT.token,'1')}catch(e){}setTimeout(galeriEdit,1500)};
+  const vs=$('#vs');if(vs)vs.onclick=()=>{try{navigator.clipboard.writeText(kodeV(K.nama,BOOT.token));toast('Kode voucher disalin')}catch(e){}};
 }
 function selesai(){
   const pilih=K.foto.filter(f=>PIL.includes(f[1]));
