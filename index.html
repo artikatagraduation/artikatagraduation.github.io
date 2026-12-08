@@ -242,7 +242,7 @@ function voucher(){let f=FOL;try{f=f||localStorage.getItem('fol_'+BOOT.token)===
   :`<div class="vl">🔒 Follow Instagram <b>@tepi_kata</b> dulu untuk membuka kode vouchermu.</div><a class="vb" id="vf" href="${IG_TPK}" target="_blank" rel="noopener">Follow @tepi_kata</a>`}
   <div class="vn">Berlaku tanpa batas waktu untuk 1x pemesanan paket wedding Tepikata. Boleh juga dihadiahkan ke kakak atau sahabatmu. Follow Instagram akan dicek admin saat klaim.</div></div>`}
 async function rawApi(p,k){const r=await fetch('http://127.0.0.1:8765/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama:k.nama,files:k.daftar})});return r.json()}
-async function raw(k){const b=$('#rw'),n=$('#rwn');let d;try{d=await rawApi('cek',k)}catch(e){b.textContent='💻 Salin RAW hanya bisa dari Mac';n.textContent='Buka aplikasi ini di Mac yang tersambung ke SSD Lexar.';return}
+async function raw(k){const b=$('#rw'),n=$('#rwn');let d;try{d=await rawApi('cek',k)}catch(e){b.textContent='💻 Salin RAW hanya bisa dari Mac Izza';n.textContent='Buka aplikasi ini di Mac Izza (pakai Chrome) yang tersambung ke SSD Lexar.';b.disabled=false;b.onclick=()=>toast('Tombol ini hanya berfungsi di Mac Izza');return}
   if(!d.ok||!d.ditemukan){b.textContent='⚠️ File RAW tidak ditemukan';n.textContent='Cek SSD Lexar sudah tersambung, atau RAW klien ini belum disalin ke Mac.';return}
   b.disabled=false;b.classList.add('pri');b.textContent='📂 Salin RAW ke MAU DIEDIT ('+d.ditemukan+'/'+d.total+')';
   n.innerHTML=(d.hilang.length?'⚠️ Tidak ditemukan: '+esc(d.hilang.join(', '))+'<br>':'')+(d.sudah?'Folder <b>'+esc(d.folder)+'</b> sudah ada, file yang sama tidak disalin ulang.':'Akan dibuat folder <b>'+esc(d.folder)+'</b>.');
